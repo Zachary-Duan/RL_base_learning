@@ -47,9 +47,16 @@ epsilon = 1.0
 epsilon_min = 0.05
 epsilon_decay = 0.998
 
-rng = np.random.default_rng(42)
+training_seed = 42
+
+
+rng = np.random.default_rng(training_seed)
+
+
 for episode in range(n_episodes):
-    state, info = env.reset()
+    state, info = env.reset(
+        seed = training_seed + episode
+    )
     done = False
 
     while not done:
@@ -124,3 +131,9 @@ success_rate = evaluate(
 
 print("Success rate:", success_rate)
 print(np.argmax(q_table, axis=1).reshape(4, 4))
+
+
+np.set_printoptions(precision=6, suppress=True)
+
+print("State 0 Q-values:", q_table[0])
+print("State 10 Q-values:", q_table[10])
