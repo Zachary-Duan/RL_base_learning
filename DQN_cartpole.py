@@ -16,7 +16,7 @@ import torch.optim as optim
 
 SEED = 42
 
-NUM_EPISODES = 3000
+NUM_EPISODES = 500
 
 GAMMA = 0.99
 LEARNING_RATE = 0.001
@@ -216,7 +216,7 @@ def optimize_model(
     ).squeeze(1)
 
     # Target Network 计算 TD target
-    with torch.no_grad():
+    '''with torch.no_grad():
         all_next_q = target_network(next_states)
 
         max_next_q = all_next_q.max(
@@ -228,7 +228,20 @@ def optimize_model(
             + GAMMA
             * (1.0 - terminated)
             * max_next_q
-        )
+        )'''
+    with torch.no_grad():
+        #第一步 online选择动作
+        online_next_q = online_network(next_states)
+        next_actions = online_next_q.argmax(dim=1, keepdim=True)
+
+        # 第二步 target 评价动作
+        target_next_q = target_network(next_states)
+
+        selected_next_q = target_next_q.gather(dim=1, index=next_actions).squeeze(1)
+
+        #第三步 计算double DQN的TD target
+        td_targets = rewards + GAMMA * (1.0 - terminated) * selected_next_q
+
 
     # Huber loss
     loss = F.smooth_l1_loss(
